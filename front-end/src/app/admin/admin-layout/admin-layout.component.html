@@ -1,0 +1,70 @@
+<div class="admin-layout">
+  <!-- Header -->
+  <header class="admin-header">
+    <div class="header-left">
+      <button 
+        (click)="toggleSidebar()" 
+        class="sidebar-toggle"
+        type="button">
+        ☰
+      </button>
+      <h1 class="admin-title">Blog CMS Admin</h1>
+    </div>
+    <div class="header-right">
+      <div class="user-info">
+        <span class="user-name">{{ currentUser?.name }}</span>
+        <button 
+          (click)="logout()" 
+          class="logout-btn"
+          type="button">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" [class.open]="sidebarOpen">
+    <nav class="sidebar-nav">
+      <ul class="nav-list">
+        <li class="nav-item">
+          <a 
+            (click)="navigateTo('/admin/posts')"
+            [class.active]="isActiveRoute('/admin/posts')"
+            class="nav-link">
+            📝 Posts
+          </a>
+        </li>
+        <li class="nav-item">
+          <a 
+            (click)="navigateTo('/admin/categories')"
+            [class.active]="isActiveRoute('/admin/categories')"
+            class="nav-link">
+            📂 Categories
+          </a>
+        </li>
+        <li class="nav-item">
+          <a 
+            (click)="navigateTo('/')"
+            class="nav-link external">
+            🌐 View Website
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-main">
+    <div class="content-wrapper">
+      <router-outlet></router-outlet>
+    </div>
+  </main>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div 
+    *ngIf="sidebarOpen" 
+    (click)="toggleSidebar()"
+    class="sidebar-overlay">
+  </div>
+</div>

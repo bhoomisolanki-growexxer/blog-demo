@@ -13,7 +13,7 @@ class CategoryRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true; // Authorization is handled by policies
     }
 
     /**
@@ -31,7 +31,9 @@ class CategoryRequest extends FormRequest
         // If updating, make some fields optional
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
             $rules['name'] = 'sometimes|required|string|max:255';
-            $rules['content'] = 'sometimes|required|string';
+            $rules['slug'] = 'sometimes|required|string|max:255';
         }
+
+        return $rules;
     }
 }

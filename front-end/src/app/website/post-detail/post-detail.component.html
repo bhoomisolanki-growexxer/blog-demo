@@ -1,0 +1,177 @@
+<div class="container mx-auto px-4 py-8">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="text-center py-12">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+    <p class="mt-2 text-gray-600">Loading post...</p>
+  </div>
+
+  <!-- Post Content -->
+  <div *ngIf="!loading && post" class="max-w-4xl mx-auto">
+    <!-- Back Button -->
+    <button 
+      (click)="goBack()"
+      class="mb-6 flex items-center text-indigo-600 hover:text-indigo-800 transition-colors">
+      <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+      </svg>
+      Back to Posts
+    </button>
+
+    <!-- Post Header -->
+    <article class="bg-white rounded-lg shadow-lg overflow-hidden">
+      <!-- Featured Image -->
+      <div class="h-64 md:h-96 bg-gray-200 overflow-hidden">
+        <img 
+          *ngIf="post.featured_image" 
+          [src]="post.featured_image" 
+          [alt]="post.title"
+          class="w-full h-full object-cover">
+        <div *ngIf="!post.featured_image" class="w-full h-full flex items-center justify-center text-gray-500 text-lg">
+          No Featured Image
+        </div>
+      </div>
+      
+      <!-- Post Meta -->
+      <div class="p-6 md:p-8">
+        <div class="flex items-center justify-between mb-4">
+          <span class="inline-block bg-indigo-100 text-indigo-800 text-sm px-3 py-1 rounded-full">
+            {{ post.category?.name || 'Uncategorized' }}
+          </span>
+          <span class="text-sm text-gray-500">{{ formatDate(post.published_at) }}</span>
+        </div>
+        
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-4">
+          {{ post.title }}
+        </h1>
+        
+        <!-- Post Stats -->
+        <div class="flex items-center justify-between mb-6 pb-6 border-b border-gray-200">
+          <div class="flex items-center space-x-6 text-sm text-gray-500">
+            <span class="flex items-center">
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+              </svg>
+              {{ post.views }} views
+            </span>
+            <span class="flex items-center">
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+              </svg>
+              {{ post.comments_count }} comments
+            </span>
+          </div>
+          
+          <!-- Like Button -->
+          <button 
+            (click)="onLikePost()"
+            [disabled]="likeLoading"
+            class="flex items-center px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-colors disabled:opacity-50">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+            {{ likeLoading ? 'Liking...' : post.likes + ' likes' }}
+          </button>
+        </div>
+        
+        <!-- Post Content -->
+        <div class="prose prose-lg max-w-none text-gray-700">
+          <div [innerHTML]="post.content"></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Comments Section -->
+    <div class="mt-12">
+      <h2 class="text-2xl font-bold text-gray-800 mb-6">Comments ({{ comments.length }})</h2>
+      
+      <!-- Comment Form -->
+      <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">Leave a Comment</h3>
+        <form (ngSubmit)="onSubmitComment()" class="space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="author_name" class="block text-sm font-medium text-gray-700 mb-1">Name *</label>
+              <input 
+                type="text" 
+                id="author_name"
+                [(ngModel)]="commentForm.author_name"
+                name="author_name"
+                required
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+            <div>
+              <label for="author_email" class="block text-sm font-medium text-gray-700 mb-1">Email *</label>
+              <input 
+                type="email" 
+                id="author_email"
+                [(ngModel)]="commentForm.author_email"
+                name="author_email"
+                required
+                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+            </div>
+          </div>
+          <div>
+            <label for="content" class="block text-sm font-medium text-gray-700 mb-1">Comment *</label>
+            <textarea 
+              id="content"
+              [(ngModel)]="commentForm.content"
+              name="content"
+              rows="4"
+              required
+              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"></textarea>
+          </div>
+          <button 
+            type="submit"
+            [disabled]="commentLoading || !commentForm.content.trim() || !commentForm.author_name.trim() || !commentForm.author_email.trim()"
+            class="w-full md:w-auto px-6 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+            {{ commentLoading ? 'Submitting...' : 'Submit Comment' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Comments List -->
+      <div class="space-y-6">
+        <div *ngFor="let comment of comments" class="bg-white rounded-lg shadow-md p-6">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center">
+              <div class="w-10 h-10 bg-indigo-100 rounded-full flex items-center justify-center">
+                <span class="text-indigo-600 font-semibold text-sm">
+                  {{ comment.author_name.charAt(0).toUpperCase() }}
+                </span>
+              </div>
+              <div class="ml-3">
+                <h4 class="text-sm font-semibold text-gray-800">{{ comment.author_name }}</h4>
+                <p class="text-xs text-gray-500">{{ formatDate(comment.created_at) }}</p>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-700">{{ comment.content }}</p>
+        </div>
+        
+        <!-- No Comments Message -->
+        <div *ngIf="comments.length === 0" class="text-center py-8">
+          <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+          </svg>
+          <h3 class="mt-2 text-sm font-medium text-gray-900">No comments yet</h3>
+          <p class="mt-1 text-sm text-gray-500">Be the first to share your thoughts!</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post Not Found -->
+  <div *ngIf="!loading && !post" class="text-center py-12">
+    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+    </svg>
+    <h3 class="mt-2 text-sm font-medium text-gray-900">Post not found</h3>
+    <p class="mt-1 text-sm text-gray-500">The post you're looking for doesn't exist.</p>
+    <button 
+      (click)="goBack()"
+      class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors">
+      Back to Posts
+    </button>
+  </div>
+</div>

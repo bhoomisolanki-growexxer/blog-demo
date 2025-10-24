@@ -10,6 +10,10 @@ use Illuminate\Validation\Rule;
 use App\Models\Category;
 use App\Http\Requests\CategoryRequest;
 use App\Repositories\CategoryRepositoryInterface;
+use App\Traits\ApiResponser;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
+
 
 /**
  * @OA\PathItem()
@@ -18,8 +22,9 @@ use App\Repositories\CategoryRepositoryInterface;
 class CategoryController extends Controller
 {
     protected $categories;
+    use ApiResponser;
 
-    public function __construct(CategoryRepositoryInterface $categories)
+    public function __construct(CategoryRepositoryInterface $categories, Request $request)
     {
         $this->categories = $categories;
     }
@@ -39,6 +44,20 @@ class CategoryController extends Controller
     }
 
     /**
+     * @OA\Get(
+     *   path="/api/public/categories",
+     *   tags={"Public Categories"},
+     *   summary="Get list of categories for public website",
+     *   @OA\Response(response=200, description="Successful retrieval of categories")
+     * )
+     */
+    public function publicIndex()
+    {
+        $categories = Category::all();
+        return $this->success($categories, 'Categories retrieved successfully.');
+    }
+
+    /**
      * @OA\Post(
      *   path="/api/categories",
      *   tags={"Categories"},
@@ -51,13 +70,16 @@ class CategoryController extends Controller
      *       @OA\Property(property="slug", type="string")
      *     )
      *   ),
-     *   @OA\Response(response=201, description="Category created successfully")
+     *   @OA\Response(response=201, description="Category created successfully"),
+     *   @OA\Response(response=400, description="Bad request")
      * )
      */
     public function store(CategoryRequest $request)
     {
+        $this->authorize('create', Category::class); 
+
         $category = $this->categories->create($request->validated());
-        return response()->json($category, Response::HTTP_CREATED);
+        return $this->success($category, 'Category created successfully.', Response::HTTP_CREATED);
     }
 
     /**

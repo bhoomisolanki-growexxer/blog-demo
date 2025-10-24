@@ -1,0 +1,20 @@
+<div class="message-container">
+  <div 
+    *ngFor="let message of messages; trackBy: trackByFn" 
+    [class]="getMessageClass(message)"
+    class="message-item">
+    <div class="message-content">
+      <span class="message-icon">{{ getIconClass(message) }}</span>
+      <div class="message-text">
+        <div class="message-title">{{ message.title }}</div>
+        <div *ngIf="message.content" class="message-body">{{ message.content }}</div>
+      </div>
+    </div>
+    <button 
+      (click)="removeMessage(message)"
+      class="message-close"
+      type="button">
+      ×
+    </button>
+  </div>
+</div>

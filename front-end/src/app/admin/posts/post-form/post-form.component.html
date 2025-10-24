@@ -1,0 +1,7 @@
+<div class="container mt-4">
+    <h3>Create / Edit Post</h3>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+    <formly-form [form]="form" [fields]="fields" [model]="model"></formly-form>
+    <button type="submit" class="btn btn-success">Save Post</button>
+    </form>
+</div>

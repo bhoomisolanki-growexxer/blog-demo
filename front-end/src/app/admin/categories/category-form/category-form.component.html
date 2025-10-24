@@ -1,0 +1,36 @@
+<div class="category-form">
+  <div class="form-header">
+    <h2>{{ isEditMode ? 'Edit Category' : 'Create New Category' }}</h2>
+    <button 
+      (click)="cancel()" 
+      class="btn btn-secondary"
+      type="button">
+      Back to Categories
+    </button>
+  </div>
+
+  <div *ngIf="loading && isEditMode" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading category...</p>
+  </div>
+
+  <form *ngIf="!loading || !isEditMode" [formGroup]="form" (ngSubmit)="submit()" class="category-form-content">
+    <formly-form [form]="form" [fields]="fields" [model]="model"></formly-form>
+    
+    <div class="form-actions">
+      <button 
+        type="submit" 
+        class="btn btn-primary"
+        [disabled]="!form.valid || loading">
+        <span *ngIf="!loading">{{ isEditMode ? 'Update' : 'Create' }} Category</span>
+        <span *ngIf="loading">Saving...</span>
+      </button>
+      <button 
+        type="button" 
+        (click)="cancel()"
+        class="btn btn-secondary">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

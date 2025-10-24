@@ -13,6 +13,18 @@ class CategorySeeder extends Seeder
      */
     public function run()
     {
-        \App\Models\Category::factory(10)->create();
+        $categories = [
+            ['name' => 'Technology', 'slug' => 'technology'],
+            ['name' => 'Lifestyle', 'slug' => 'lifestyle'],
+            ['name' => 'Travel', 'slug' => 'travel'],
+            ['name' => 'Food', 'slug' => 'food'],
+        ];
+
+        foreach ($categories as $categoryData) {
+            \App\Models\Category::firstOrCreate(
+                ['slug' => $categoryData['slug']],
+                $categoryData
+            );
+        }
     }
 }

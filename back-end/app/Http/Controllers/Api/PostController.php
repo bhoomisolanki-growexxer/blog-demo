@@ -10,6 +10,7 @@ use Illuminate\Validation\Rule;
 use App\Models\Category;
 use App\Http\Requests\PostRequest;
 use App\Repositories\PostRepositoryInterface;
+use App\Traits\ApiResponser;
 
 /**
  * @OA\PathItem()
@@ -18,6 +19,7 @@ use App\Repositories\PostRepositoryInterface;
 class PostController extends Controller
 {
     protected $postRepository;
+    use ApiResponser;
 
     public function __construct(PostRepositoryInterface $postRepository)
     {
@@ -35,6 +37,64 @@ class PostController extends Controller
     public function index()
     {
         return $this->postRepository->paginate(10);
+    }
+
+    /**
+     * @OA\Get(
+     *   path="/api/public/posts",
+     *   tags={"Public Posts"},
+     *   summary="Get list of published posts for public website",
+     *   @OA\Response(response=200, description="Successful retrieval of published posts")
+     * )
+     */
+    public function publicIndex(Request $request)
+    {
+        $perPage = (int) $request->query('per_page', 10);
+        $categoryId = $request->query('category_id');
+        
+        $query = Post::where('status', 'published')
+                    ->with(['category', 'user'])
+                    ->orderBy('published_at', 'desc');
+        
+        if ($categoryId) {
+            $query->where('category_id', $categoryId);
+        }
+        
+        $posts = $query->paginate($perPage);
+        return $this->success($posts, 'Published posts retrieved successfully.');
+    }
+
+    /**
+     * @OA\Get(
+     *   path="/api/public/posts/{id}",
+     *   tags={"Public Posts"},
+     *   summary="Get a specific published post for public website",
+     *   @OA\Parameter(
+     *     name="id",
+     *     in="path",
+     *     description="ID of the post to retrieve",
+     *     required=true,
+     *     @OA\Schema(type="integer")
+     *   ),
+     *   @OA\Response(response=200, description="Successful retrieval of post"),
+     *   @OA\Response(response=404, description="Post not found")
+     * )
+     */
+    public function publicShow($id)
+    {
+        $post = Post::where('id', $id)
+                   ->where('status', 'published')
+                   ->with(['category', 'user'])
+                   ->first();
+        
+        if (!$post) {
+            return $this->error('Post not found', Response::HTTP_NOT_FOUND);
+        }
+        
+        // Increment view count
+        $post->increment('views');
+        
+        return $this->success($post, 'Post retrieved successfully.');
     }
 
     /**
@@ -62,8 +122,9 @@ class PostController extends Controller
      */
     public function store(PostRequest $request)
     {
+        $this->authorize('create', Post::class);
         $post = $this->postRepository->create($request->validated());
-        return response()->json($post, Response::HTTP_CREATED);
+        return $this->success($post, 'Post created successfully.', Response::HTTP_CREATED);
     }
 
     /**
@@ -119,8 +180,10 @@ class PostController extends Controller
      */
     public function update(PostRequest $request, Post $post)
     {
+        $this->authorize('update', $post);
+        
         $post = $this->postRepository->update($post, $request->validated());
-        return response()->json($post, Response::HTTP_OK);
+        return $this->success($post, 'Post updated successfully.', Response::HTTP_OK);
     }
 
     /**
@@ -141,6 +204,8 @@ class PostController extends Controller
      */
     public function destroy(Post $post)
     {
+        $this->authorize('delete', $post);
+        
         $this->postRepository->delete($post);
         return response()->noContent();
     }

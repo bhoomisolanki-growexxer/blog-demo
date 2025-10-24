@@ -13,7 +13,7 @@ class PostRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true; // Authorization is handled by policies
     }
 
     /**
@@ -41,6 +41,11 @@ class PostRequest extends FormRequest
         if ($this->isMethod('PUT') || $this->isMethod('PATCH')) {
             $rules['title'] = 'sometimes|required|string|max:255';
             $rules['content'] = 'sometimes|required|string';
+            $rules['slug'] = 'sometimes|required|string|max:255';
+            $rules['user_id'] = 'sometimes|required|integer|exists:users,id';
+            $rules['status'] = 'sometimes|required|string|in:draft,published,archived';
         }
+
+        return $rules;
     }
 }
